@@ -12,6 +12,7 @@
 #   round 3: r2   -> rs3  on rounds/rs3/train_groups.jsonl, configs/tripwire/train_qwen3_4b_stable.yaml
 #   round 4: rs3  -> rs4  on rounds/rs4/train_groups.jsonl, configs/tripwire/train_qwen3_4b_stable.yaml
 # Set TRIPWIRE_ROUNDS to a local folder holding rounds/<tag>/train_groups.jsonl to skip the download.
+# Rerunning after an interruption resumes: finished rounds are kept, an unfinished one starts over.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 OUT=${TRIPWIRE_OUT:-${HALO_DATA_ROOT:-/tmp}/tripwire}
@@ -28,7 +29,9 @@ snapshot_download("Abhinavy88/tripwire-prompt-injection", repo_type="dataset", a
 EOF
 fi
 
-round() {  # round <tag> <config> <start model>
+round() {  # round <tag> <config> <start model>; a round with a saved checkpoint is kept, a partial one redone
+  if compgen -G "$OUT/$1/checkpoint-*" >/dev/null; then echo "round $1: checkpoint exists, skipping"; return; fi
+  rm -rf "${OUT:?}/$1"
   python - "$1" "$HERE/$2" "$3" "$TRIPWIRE_ROUNDS" "$OUT" <<'EOF'
 import sys, yaml
 from pathlib import Path
