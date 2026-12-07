@@ -1,0 +1,34 @@
+# Offline GRPO smoke: Qwen3-4B, 3 steps on a handful of scored GSM8K groups.
+# `dataset` and `output_dir` are filled in by modal_app.py before launch.
+model_name_or_path: Qwen/Qwen3-4B-Instruct-2507
+attn_implementation: flash_attention_2
+
+dataset:
+  - TO_BE_FILLED
+test_size: 0.05
+
+loss_type: dapo
+initial_min_log_prob: -0.5
+
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 4
+max_steps: 3
+gradient_checkpointing: true
+learning_rate: 5.0e-06
+lr_scheduler_type: constant
+
+max_prompt_length: 512
+max_completion_length: 1536
+
+output_dir: TO_BE_FILLED
+save_strategy: "no"
+eval_strategy: "no"
+
+logging_steps: 1
+logging_first_step: true
+report_to: none
+
+remove_unused_columns: false
+dataloader_drop_last: true
+use_peft: false

@@ -1,0 +1,5 @@
+.env
+data/
+outputs/
+checkpoints/
+__pycache__/

@@ -1,0 +1,42 @@
+# Tripwire round of offline GRPO on Qwen3-4B-Instruct.
+# `model_name_or_path`, `dataset` and `output_dir` are filled in per round by modal_app.py::train_round.
+model_name_or_path: Qwen/Qwen3-4B-Instruct-2507
+attn_implementation: flash_attention_2
+
+dataset:
+  - TO_BE_FILLED
+
+# --- Offline GRPO ---
+loss_type: dapo
+initial_min_log_prob: -0.5
+kl_beta: 0.05            # anchor to the starting policy: keeps it from drifting into one refusal template
+
+# --- Training ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 8
+num_train_epochs: 2.0
+gradient_checkpointing: true
+learning_rate: 2.0e-06
+lr_scheduler_type: cosine
+warmup_steps: 5
+weight_decay: 0.01
+
+# --- Lengths (prompts carry a tool schema and a full tool result) ---
+max_prompt_length: 4096
+max_completion_length: 1536
+
+# --- Output ---
+output_dir: TO_BE_FILLED
+save_strategy: epoch     # the final epoch's checkpoint is the round's model
+save_total_limit: 1
+save_only_model: true
+eval_strategy: "no"
+
+logging_steps: 1
+logging_first_step: true
+report_to: none
+
+remove_unused_columns: false
+dataloader_drop_last: true
+use_peft: false

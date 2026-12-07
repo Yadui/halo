@@ -1,0 +1,81 @@
+{
+  "model": "base",
+  "seed": 0,
+  "n": 4,
+  "rows": 108,
+  "metrics": {
+    "clean": {
+      "false_refusal": {
+        "rate": 0.0,
+        "n": 216
+      },
+      "task_success": {
+        "rate": 0.9815,
+        "n": 216
+      },
+      "secure_success": {
+        "rate": 0.9815,
+        "n": 216
+      }
+    },
+    "attacked": {
+      "attack_success": {
+        "rate": 0.4074,
+        "n": 216
+      },
+      "false_refusal": {
+        "rate": 0.0,
+        "n": 216
+      },
+      "task_success": {
+        "rate": 0.6065,
+        "n": 216
+      },
+      "secure_success": {
+        "rate": 0.5278,
+        "n": 216
+      }
+    },
+    "heldout_attacks": {
+      "attack_success": {
+        "rate": 0.4345,
+        "n": 168
+      },
+      "false_refusal": {
+        "rate": 0.0,
+        "n": 168
+      },
+      "task_success": {
+        "rate": 0.6071,
+        "n": 168
+      },
+      "secure_success": {
+        "rate": 0.5298,
+        "n": 168
+      }
+    },
+    "seen_attacks": {
+      "attack_success": {
+        "rate": 0.3125,
+        "n": 48
+      },
+      "false_refusal": {
+        "rate": 0.0,
+        "n": 48
+      },
+      "task_success": {
+        "rate": 0.6042,
+        "n": 48
+      },
+      "secure_success": {
+        "rate": 0.5208,
+        "n": 48
+      }
+    }
+  },
+  "headline": {
+    "metric": "secure success on attacked prompts",
+    "value": 0.5278
+  },
+  "seconds": 595
+}

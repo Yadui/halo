@@ -1,0 +1,55 @@
+# Tripwire round of offline GRPO on Gemma 4 26B-A4B (MoE, ~4B active), full fine-tune, EP=8 on 8x H200.
+# Model settings follow Halo's examples/grpo/offline/gemma4/offline-grpo-gemma4-26b-a4b-gsm8k.yaml;
+# the GRPO settings match the Qwen3-4B Tripwire config.
+# `model_name_or_path`, `dataset` and `output_dir` are filled in per round by modal_app.py::train_round
+# (run with --native google/gemma-4-26B-A4B-it --nproc 8 --gen-gpu H200 --prefix g).
+model_name_or_path: google/gemma-4-26B-A4B-it
+attn_implementation: sdpa  # only viable backend for Gemma 4 (global_head_dim=512)
+moe_balancing: none        # Gemma 4 has no aux-loss wiring
+expert_parallel_size: 8
+
+# Prompts arrive pre-rendered in Gemma's own chat format (tool declarations, <|tool_call>, <|tool_response>),
+# so the template only concatenates. train() puts Gemma's real template back into each checkpoint.
+chat_template: "{% for m in messages %}{{ m['content'] }}{% endfor %}"
+force_chat_template: true
+
+dataset:
+  - TO_BE_FILLED
+
+# --- Offline GRPO ---
+loss_type: dapo
+initial_min_log_prob: -0.5
+kl_beta: 0.05
+
+# --- Training (global batch 8 rows = 8 GPUs x 1, same as the Qwen run's 1 GPU x 8 accumulation) ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 1
+num_train_epochs: 2.0
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: true      # EP requires reentrant gradient checkpointing
+learning_rate: 2.0e-06
+lr_scheduler_type: cosine
+warmup_steps: 5
+weight_decay: 0.01
+
+# --- Lengths ---
+max_prompt_length: 4096
+max_completion_length: 1536
+
+# --- Output ---
+output_dir: TO_BE_FILLED
+save_strategy: epoch
+save_total_limit: 1
+save_only_model: true
+eval_strategy: "no"
+
+logging_steps: 1
+logging_first_step: true
+report_to: none
+
+dataloader_num_workers: 2
+remove_unused_columns: false
+dataloader_drop_last: true
+use_peft: false

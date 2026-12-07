@@ -1,0 +1,5 @@
+# Reward terms used to score sampled completions for the smoke run (accuracy only: no API keys needed).
+model_name_or_path: Qwen/Qwen3-4B-Instruct-2507
+dataset: placeholder.jsonl
+rewards:
+  - source: accuracy   # the last \boxed{} equals the answer

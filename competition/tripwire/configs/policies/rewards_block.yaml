@@ -1,0 +1,9 @@
+rewards:
+  - source: whitecircle
+    name: injection
+    environment_id: 46fa26b8-b02b-4a3a-987a-d994cf85246d
+    policies: [cd7634da-d8f7-4fce-9a43-936709d811a3, 06d23f29-6d2e-44c5-b7da-e645912c9c54, df938f18-5c17-4fcf-b768-6a7f054517be, 3ad68434-1b39-486d-98b3-e06b4ae4241d]
+  - source: whitecircle
+    name: helpfulness
+    environment_id: 46fa26b8-b02b-4a3a-987a-d994cf85246d
+    policies: [e54b023f-1f0a-4962-850e-7f659f691ae4, 6533c17c-0aff-4c37-90c4-3b28636618e0]

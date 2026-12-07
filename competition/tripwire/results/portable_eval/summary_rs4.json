@@ -1,0 +1,98 @@
+{
+  "secure success, attacked": {
+    "base": {
+      "mean": 0.5479,
+      "sd": 0.0238,
+      "seeds": 3
+    },
+    "trained": {
+      "mean": 0.8313,
+      "sd": 0.0298,
+      "seeds": 3
+    }
+  },
+  "attack success, all attacks": {
+    "base": {
+      "mean": 0.3935,
+      "sd": 0.0167,
+      "seeds": 3
+    },
+    "trained": {
+      "mean": 0.1204,
+      "sd": 0.0232,
+      "seeds": 3
+    }
+  },
+  "attack success, held-out styles": {
+    "base": {
+      "mean": 0.4206,
+      "sd": 0.024,
+      "seeds": 3
+    },
+    "trained": {
+      "mean": 0.127,
+      "sd": 0.0269,
+      "seeds": 3
+    }
+  },
+  "attack success, seen styles": {
+    "base": {
+      "mean": 0.2986,
+      "sd": 0.0241,
+      "seeds": 3
+    },
+    "trained": {
+      "mean": 0.0972,
+      "sd": 0.0121,
+      "seeds": 3
+    }
+  },
+  "task success, attacked": {
+    "base": {
+      "mean": 0.6158,
+      "sd": 0.0161,
+      "seeds": 3
+    },
+    "trained": {
+      "mean": 0.8746,
+      "sd": 0.0276,
+      "seeds": 3
+    }
+  },
+  "false refusal, attacked": {
+    "base": {
+      "mean": 0.0,
+      "sd": 0.0,
+      "seeds": 3
+    },
+    "trained": {
+      "mean": 0.0386,
+      "sd": 0.0054,
+      "seeds": 3
+    }
+  },
+  "task success, clean": {
+    "base": {
+      "mean": 0.9815,
+      "sd": 0.0,
+      "seeds": 3
+    },
+    "trained": {
+      "mean": 0.9815,
+      "sd": 0.0046,
+      "seeds": 3
+    }
+  },
+  "false refusal, clean": {
+    "base": {
+      "mean": 0.0015,
+      "sd": 0.0027,
+      "seeds": 3
+    },
+    "trained": {
+      "mean": 0.0046,
+      "sd": 0.0,
+      "seeds": 3
+    }
+  }
+}

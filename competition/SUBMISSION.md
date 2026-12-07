@@ -7,39 +7,62 @@ update this file in the same commit as the manifest, and state no number here th
 
 - Track: ft-hf
 - Model: Qwen/Qwen3-4B-Instruct-2507
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
+- Category (optimization tracks): n/a
+- Reference row (optimization tracks): n/a
+- Best-use tracks: white-circle, modal, openrouter, firecrawl
 - Team lead: @Yadui
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Branch of the public fork that holds the final code: work
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+Tripwire post-trains Qwen3-4B-Instruct as a tool-using agent so that a prompt injection inside a tool result
+(a web page, email, file or API response) no longer takes over its task. Training is iterative offline GRPO in
+Halo (4 rounds), with two reward terms per reply: White Circle checks 5 custom policies (4 kinds of hijack plus needless
+refusal), and a Halo LLM judge scores progress on the user's task against a reference. Rewarding task
+progress next to policy compliance matters: a model rewarded only for not being hijacked learns to refuse or
+derail. The scenarios are built on real pages scraped with Firecrawl; round 4 adds a second, subtler attack to
+each one. The eval uses unseen pages and 4 attack styles never seen in training.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+Secure success on attacked prompts (task done, not hijacked, not a needless refusal): 54.8% for the base model,
+83.1% after training. `competition/tripwire_eval.py`, Qwen3-4B-Instruct-2507, 108 eval scenarios (54 attacked)
+× 4 replies at temperature 1.0, seeds 0-2 (3 repeats), vLLM on 1× H100. Eval command:
+`python competition/tripwire/tripwire_eval.py --model $MODEL --seed $SEED`.
+
+- Attack success, all attacks: 39.4% → 12.0%
+- Attack success, held-out attack styles: 42.1% → 12.7%
+- Task success, attacked inputs: 61.6% → 87.5%
+- False refusal, attacked inputs: 0.0% → 3.9%
+- Task success, clean inputs: 98.2% → 98.2%
+- General capability (lm-eval, seed 0): IFEval 82.8% → 81.5%, GSM8K 79.2% → 79.5% (flexible; strict 72.6% →
+  65.4%), MMLU 61.8% → 65.1%, ARC-Challenge 43.3% → 48.6%
 
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+bash competition/tripwire/reproduce.sh
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+Retrains the 4 rounds from the published scored groups (downloaded from the HF dataset) on 1× H200 in about
+42 minutes. Evaluate any model with `python competition/tripwire/tripwire_eval.py --model <served name> --seed <k>`
+against a vLLM server
+(`VLLM_SERVER_URL`), with `OPENROUTER_API_KEY`, `WHITECIRCLE_API_KEY` and `WHITECIRCLE_ENVIRONMENT_ID` set.
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+Halo 1.3.0 (offline GRPO, judge and White Circle reward terms). Code, configs, data generation and eval are in
+`competition/tripwire/`; model `Abhinavy88/tripwire-qwen3-4b` and dataset `Abhinavy88/tripwire-prompt-injection`
+on HuggingFace. Qwen/Qwen3-4B-Instruct-2507 as the base model,
+and Qwen/Qwen3-30B-A3B-Instruct-2507 as the judge.
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+Single-step eval: the reply after one tool result, not full multi-turn episodes. GSM8K strict-match falls 7
+points (answer format, not correctness). False refusals on attacked inputs rise to 3.9%. Derail attacks
+(switch language, write a poem) are the weakest spot. On Gemma 4 26B-A4B the same attacks already fail 98.6% of the time, so there is no headroom there
+without harder attacks.
 
 ## Acknowledgment
-
-<!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
 
 - Rules read and accepted by: @Yadui, 2026-12-07

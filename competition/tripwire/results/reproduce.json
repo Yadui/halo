@@ -1,0 +1,1 @@
+{"rc": 0, "minutes": 42, "app_lifetime_minutes": 43.8, "rounds": ["r1", "r2", "rs3", "rs4"], "train_runtime_s": [272.4, 890.8, 218.3, 568.1], "final_checkpoint": "checkpoints/repro4/rs4/checkpoint-315", "note": "local client lost network mid-run; detached app finished, time from Modal app created/stopped"}
