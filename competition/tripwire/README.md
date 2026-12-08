@@ -11,6 +11,9 @@ to it, so run commands from `competition/tripwire`. The scenario and training da
 ([Abhinavy88/tripwire-prompt-injection](https://huggingface.co/datasets/Abhinavy88/tripwire-prompt-injection)),
 not in the repository: the attacked rows contain prompt injections by design.
 
+Try it: [Abhinavy88/tripwire-demo](https://huggingface.co/spaces/Abhinavy88/tripwire-demo) runs base Qwen3-4B and Tripwire
+side by side on held-out scenarios (code in `space/`).
+
 ## How it works
 
 | Piece | What it does |

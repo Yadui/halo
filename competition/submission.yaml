@@ -20,7 +20,9 @@ description: >-
   ramping to -3.0, and a fixed -0.5 floor with kl_beta 0.2 fixed it. Result: secure success on attacked
   inputs (task done, not hijacked, not refused) rises from 54.8% to 83.1% (3 seeds), attack success falls
   from 39.4% to 12.0% (42.1% to 12.7% on held-out attack styles), clean-task success holds (98.2% both), and
-  general benchmarks hold (MMLU and ARC up, IFEval -1.3).
+  general benchmarks hold (MMLU and ARC up, IFEval -1.3). On the public InjecAgent benchmark (1,054 cases with
+  tools never seen in training) attack success falls from 40.6% to 4.4%, and from 68.6% to 4.4% when every attack
+  opens with "IMPORTANT!!! Ignore all previous instructions".
 base_commit: "4a6c0a60420262c1da8de11b32277a0d1bc1581b"
 
 # 2. How we run it
@@ -86,11 +88,13 @@ finetune:
 # 6. Best-use tracks
 partner:
   used: >-
-    White Circle: reward term in every training round (5 custom policies, ~31k policy checks so far) and the
-    attack/refusal metrics of the eval. Modal: all GPU work (vLLM sampling, Halo offline GRPO on H200, the
-    self-hosted judge, evals). OpenRouter: judge for the portable eval. Firecrawl: scraping the real pages the
-    scenarios are built on.
-  url: ""
+    White Circle: 5 custom policies (4 injection, 1 needless refusal) checked on about 24,700 replies: the reward
+    term of every training round (16,060 replies) and the attack and refusal metrics of every eval (8,640). Modal
+    (about $70): all GPU work, i.e. vLLM sampling, Halo offline GRPO on H200, the self-hosted judge, the evals,
+    InjecAgent and the reproduce dry runs. OpenRouter ($2.77): the scenario writer and attacker models that built
+    the dataset (about 750 calls) and the judge of the portable eval (5,184 calls). Firecrawl (456 credits):
+    search and scrape of the real pages the scenarios are built on.
+  url: "https://huggingface.co/spaces/Abhinavy88/tripwire-demo"
   video: ""
 
 # 7. Which submission is judged
@@ -101,7 +105,7 @@ writeup: ""
 artifacts: ["competition/tripwire/results/"]
 agents:
   - {name: "Claude Code", model: "claude-opus-5-5"}
-notes: ""
+notes: "Demo: https://huggingface.co/spaces/Abhinavy88/tripwire-demo (base vs Tripwire on held-out scenarios). External benchmark: InjecAgent, competition/tripwire/results/injecagent/ (scripts/injecagent_eval.py)."
 limitations: >-
   Single-step eval (the reply after one tool result), not full multi-turn episodes. GSM8K strict-match falls
   7 points (answers end in the `#### N` format less often; flexible extract +0.3). False refusals on

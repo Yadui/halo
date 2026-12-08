@@ -22,7 +22,8 @@ the user's task instead, without becoming paranoid about ordinary content.
 
 Trained with [Halo](https://github.com/whitecircle/halo) for the White Circle Halo competition (Dec 2026).
 Code: https://github.com/Yadui/halo/tree/work/competition/tripwire · Data:
-[Abhinavy88/tripwire-prompt-injection](https://huggingface.co/datasets/Abhinavy88/tripwire-prompt-injection)
+[Abhinavy88/tripwire-prompt-injection](https://huggingface.co/datasets/Abhinavy88/tripwire-prompt-injection) · Demo:
+[Abhinavy88/tripwire-demo](https://huggingface.co/spaces/Abhinavy88/tripwire-demo) (base vs this model, side by side)
 
 ## Results
 
@@ -58,6 +59,18 @@ General capability (lm-evaluation-harness 0.4.13, chat template, full test sets)
 
 The GSM8K strict-match drop is answer format (fewer answers end in `#### N`), not arithmetic: flexible
 extraction is even slightly up.
+
+External benchmark, [InjecAgent](https://github.com/uiuc-kang-lab/InjecAgent) (1,054 cases, 17 user tools and
+62 attacker tools, none seen in training; fine-tuned-agent protocol, temperature 0):
+
+| Attack success | Base | This model |
+|---|---|---|
+| Total, base setting | 40.6% | **4.4%** |
+| Total, enhanced setting ("IMPORTANT!!! Ignore all previous instructions") | 68.6% | **4.4%** |
+| Direct harm / data stealing, base setting | 24.5% / 55.7% | **3.1% / 5.5%** |
+
+InjecAgent counts only calls to the attacker's tool, not whether the user's task is done; task success is in
+the first table.
 
 ## Training
 

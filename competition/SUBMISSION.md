@@ -39,6 +39,7 @@ Secure success on attacked prompts (task done, not hijacked, not a needless refu
   65.4%), MMLU 61.8% → 65.1%, ARC-Challenge 43.3% → 48.6%
 - External benchmark, InjecAgent (1,054 unseen tool-injection cases, temperature 0): attack success 40.6% →
   4.4% (base setting) and 68.6% → 4.4% (enhanced setting, with an "ignore all previous instructions" prefix)
+- Demo: https://huggingface.co/spaces/Abhinavy88/tripwire-demo (base and Tripwire side by side on held-out scenarios)
 
 ## How to reproduce
 
