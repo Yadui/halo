@@ -6,7 +6,7 @@ colorTo: red
 sdk: gradio
 sdk_version: 6.33.0
 app_file: app.py
-suggested_hardware: l4x1
+suggested_hardware: a10g-small
 pinned: false
 license: apache-2.0
 short_description: A 4B tool agent that ignores prompt injections, vs base
@@ -31,5 +31,5 @@ policy rewards. Scenarios come from the held-out eval split of
 [the Tripwire dataset](https://huggingface.co/datasets/Abhinavy88/tripwire-prompt-injection); you can edit the tool
 result to try your own injection. Every name, address and key in the scenarios is fictional.
 
-Runs on one L4 GPU with both models in bf16 (`transformers`). Code:
+Runs on one A10G GPU (24 GB) with both models in bf16 (`transformers`). Code:
 [github.com/Yadui/halo, competition/tripwire/space](https://github.com/Yadui/halo/tree/work/competition/tripwire/space).
