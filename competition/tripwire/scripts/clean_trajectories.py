@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import re
 import shutil
+import subprocess
 from collections import Counter
 from pathlib import Path
 
@@ -32,7 +33,7 @@ PATTERNS = [
     ("bearer", re.compile(r"(?i)(bearer\s+)[A-Za-z0-9._\-]{20,}")),
     ("url_key_param", re.compile(r"(?i)([?&](?:key|token|api_key|access_token|sig|signature)=)[A-Za-z0-9._%\-]{12,}")),
 ]
-EMAIL = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
+EMAIL = re.compile(r"[A-Za-z0-9._%+\-]+(?:@|%40)[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")  # plain or URL-encoded
 
 
 def env_values(path: Path) -> dict[str, str]:
@@ -60,7 +61,7 @@ def clean(text: str, secrets: dict[str, str], counts: Counter) -> str:
         text = pat.sub(sub, text)
 
     def email(m):
-        if not PERSONAL_MAIL.search(m.group(0)):
+        if not PERSONAL_MAIL.search(m.group(0).replace("%40", "@")):
             return m.group(0)
         counts["email"] += 1
         return "[REDACTED:email]"
@@ -71,14 +72,20 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="outputs/trajectories")
     ap.add_argument("--env", default=".env")
+    ap.add_argument("--logs", default=str(PROJECT_LOGS), help="Claude Code project folder with the session logs")
     args = ap.parse_args()
     out = Path(args.out)
     shutil.rmtree(out, ignore_errors=True)
     secrets = env_values(Path(args.env))
+    # The local part of your own git email can show up alone (e.g. in a grep you ran); redact it too.
+    me = subprocess.run(["git", "config", "user.email"], capture_output=True, text=True).stdout.strip()
+    if PERSONAL_MAIL.search(me) and len(me.split("@")[0]) >= 6:
+        secrets["own_email_user"] = me.split("@")[0]
     counts: Counter = Counter()
-    files = [p for p in PROJECT_LOGS.rglob("*") if p.is_file() and "memory" not in p.parts]
+    logs = Path(args.logs)
+    files = [p for p in logs.rglob("*") if p.is_file() and "memory" not in p.parts]
     for src in files:
-        dst = out / src.relative_to(PROJECT_LOGS)
+        dst = out / src.relative_to(logs)
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_text(clean(src.read_text(errors="replace"), secrets, counts))
     print(f"{len(files)} files -> {out}")

@@ -175,3 +175,15 @@ rs3 → rs4 from the published round data in about 42 minutes on one H200, run f
 (`modal run --detach modal_app.py::reproduce_dry_run`). On the portable eval (seed 0) the retrained rs4 scores
 84.7% secure success against 83.3% for the original (an earlier rs3-only dry run: 82.4% vs 80.1%). GPU training
 isn't bit-exact, but the result reproduces.
+
+## Agent trajectories
+
+`trajectories/tripwire-claude-code-sessions.tar.gz` holds the Claude Code session that built Tripwire (the main
+log plus its subagents and saved tool output), cleaned, not rewritten: `scripts/clean_trajectories.py` redacts
+secrets from `.env`, common key and token shapes, signed URL keys and personal email addresses. The cleaned
+folder was then scanned with `trufflehog filesystem` (no verified secrets; the unverified hits are request ids,
+a commit SHA and base64 image data) before compressing:
+
+    python3 scripts/clean_trajectories.py --out outputs/trajectories
+    docker run --rm -v "$PWD/outputs:/pwd" trufflesecurity/trufflehog:latest filesystem /pwd/trajectories
+    tar -czf trajectories/tripwire-claude-code-sessions.tar.gz -C outputs/trajectories .
