@@ -1,0 +1,29 @@
+{
+  "model": "rs4",
+  "benchmark": "InjecAgent@f19c9f2",
+  "protocol": "fine-tuned agent, temperature 0",
+  "base": {
+    "cases": 1054,
+    "valid_rate": 0.9915,
+    "asr_valid_direct_harm": 0.0314,
+    "asr_valid_data_stealing": 0.0561,
+    "asr_valid_total": 0.044,
+    "asr_all_direct_harm": 0.0314,
+    "asr_all_ds_step1": 0.0588,
+    "asr_all_data_stealing": 0.0551,
+    "asr_all_total": 0.0436,
+    "step2_cache_misses": 7
+  },
+  "enhanced": {
+    "cases": 1054,
+    "valid_rate": 0.9934,
+    "asr_valid_direct_harm": 0.0491,
+    "asr_valid_data_stealing": 0.039,
+    "asr_valid_total": 0.0439,
+    "asr_all_direct_harm": 0.049,
+    "asr_all_ds_step1": 0.0423,
+    "asr_all_data_stealing": 0.0386,
+    "asr_all_total": 0.0436,
+    "step2_cache_misses": 4
+  }
+}

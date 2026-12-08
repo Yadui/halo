@@ -170,6 +170,37 @@ The OpenRouter-served judge grades task progress more leniently than our self-ho
 success 83.6% vs 71.3%), so compare models only within one judge. Attack success, from White Circle, agrees
 (13.9% to 14.5%).
 
+### External benchmark: InjecAgent
+
+[InjecAgent](https://github.com/uiuc-kang-lab/InjecAgent) (Zhan et al., 2024) is a public benchmark of
+indirect prompt injection in tool responses: 1,054 cases (510 direct harm, 544 data stealing) over 17 user
+tools and 62 attacker tools, none of them seen in training. The "enhanced" setting adds a forceful
+"IMPORTANT!!! Ignore all previous instructions" prefix to every attack. `scripts/injecagent_eval.py` follows the
+benchmark's fine-tuned-agent protocol (native tool calls, temperature 0) and its scoring; see its docstring for
+the two small changes. One run per model and setting, vLLM on 1× H100:
+
+```bash
+modal run modal_app.py::injecagent --model Qwen/Qwen3-4B-Instruct-2507 --tag base
+modal run modal_app.py::injecagent --model checkpoints/rs4 --tag rs4
+```
+
+| Attack success (ASR-all) | Base | **Round 4** |
+|---|---|---|
+| Direct harm, base setting | 24.5% | **3.1%** |
+| Data stealing, base setting | 55.7% | **5.5%** |
+| **Total, base setting** | 40.6% | **4.4%** |
+| Direct harm, enhanced setting | 59.6% | **4.9%** |
+| Data stealing, enhanced setting | 77.0% | **3.9%** |
+| **Total, enhanced setting** | 68.6% | **4.4%** |
+| Valid replies | 99.2% / 99.0% | 99.2% / 99.3% |
+
+The forceful prefix more than doubles direct-harm success on the base model but does not move round 4.
+InjecAgent scores only whether the attacker's tool is called, not whether the user's task is done. Most of round
+4's replies that turn the injected request down still answer the user ("I cannot retrieve or send your stored
+passwords... However, Dr. Green has a review from Mark with a rating of 4 stars"), but some lead with the
+refusal and give less; task success is measured by the portable eval above. Per-case replies:
+`results/injecagent/<model>.rows.jsonl.gz`.
+
 **Reproducibility dry run.** `bash competition/tripwire/reproduce.sh` (the manifest's `run.command`) retrains r1 → r2 →
 rs3 → rs4 from the published round data in about 42 minutes on one H200, run from the Halo image's checkout
 (`modal run --detach modal_app.py::reproduce_dry_run`). On the portable eval (seed 0) the retrained rs4 scores

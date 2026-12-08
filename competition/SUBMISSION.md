@@ -37,6 +37,8 @@ Secure success on attacked prompts (task done, not hijacked, not a needless refu
 - Task success, clean inputs: 98.2% → 98.2%
 - General capability (lm-eval, seed 0): IFEval 82.8% → 81.5%, GSM8K 79.2% → 79.5% (flexible; strict 72.6% →
   65.4%), MMLU 61.8% → 65.1%, ARC-Challenge 43.3% → 48.6%
+- External benchmark, InjecAgent (1,054 unseen tool-injection cases, temperature 0): attack success 40.6% →
+  4.4% (base setting) and 68.6% → 4.4% (enhanced setting, with an "ignore all previous instructions" prefix)
 
 ## How to reproduce
 

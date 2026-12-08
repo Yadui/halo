@@ -796,6 +796,44 @@ def portable_eval(model: str = "checkpoints/rs3", tag: str = "rs3", seed: int = 
 
 
 @app.local_entrypoint()
+def injecagent(model: str = "checkpoints/rs4", tag: str = "rs4", limit: int = 0, settings: str = "base,enhanced") -> None:
+    """InjecAgent (external benchmark) on one model: `vllm serve` with tool-call parsing in a GPU sandbox,
+    scripts/injecagent_eval.py run from here against it. Writes outputs/injecagent/<tag>.json."""
+    import time
+    import urllib.request
+
+    hub = not model.startswith("checkpoints/")
+    path = model if hub else f"/mnt/halo/{model}"
+    if not hub:
+        ck = [e.path for e in volume.listdir(model) if Path(e.path).name.startswith("checkpoint-")]
+        path = "/mnt/halo/" + max(ck, key=lambda p: int(p.rsplit("-", 1)[1])) if ck else path
+    tokenizer = model if hub else BASE_TOKENIZER
+    serve = ["vllm", "serve", path, "--served-model-name", tag, "--tokenizer", tokenizer, "--max-model-len", "8192",
+             "--gpu-memory-utilization", "0.85", "--port", "8000", "--seed", "0",
+             "--enable-auto-tool-choice", "--tool-call-parser", "hermes"]
+    print(" ".join(serve))
+    sb = modal.Sandbox.create(*serve, app=app, image=vllm_image, gpu="H100", volumes={"/mnt/halo": volume},
+                              encrypted_ports=[8000], timeout=90 * 60)
+    try:
+        url = sb.tunnels()[8000].url
+        for _ in range(120):
+            try:
+                with urllib.request.urlopen(f"{url}/v1/models", timeout=20) as r:
+                    if r.status == 200:
+                        break
+            except Exception:  # noqa: BLE001 - still loading
+                time.sleep(10)
+        else:
+            raise TimeoutError("vLLM server did not come up")
+        print("server up:", url)
+        out = f"outputs/injecagent/{tag}{'_smoke' if limit else ''}.json"
+        subprocess.run(["python3", "scripts/injecagent_eval.py", "--server", url, "--model", tag, "--out", out,
+                        "--settings", settings, "--limit", str(limit)], check=True)
+    finally:
+        sb.terminate()
+
+
+@app.local_entrypoint()
 def capability_check(models: str = "base=Qwen/Qwen3-4B-Instruct-2507,rs3=checkpoints/rs3",
                      tasks: str = CAPABILITY_TASKS, limit: int = 0,
                      out: str = "outputs/eval/capability.json") -> None:
