@@ -265,12 +265,13 @@ isn't bit-exact, but the result reproduces.
 
 ## Agent trajectories
 
-`trajectories/tripwire-claude-code-sessions.tar.gz` holds the Claude Code session that built Tripwire (the main
+`trajectories/tripwire-claude-code-sessions.tar.xz` holds the Claude Code sessions that built Tripwire (the main
 log plus its subagents and saved tool output), cleaned, not rewritten: `scripts/clean_trajectories.py` redacts
 secrets from `.env`, common key and token shapes, signed URL keys and personal email addresses. The cleaned
 folder was then scanned with `trufflehog filesystem` (no verified secrets; the unverified hits are request ids,
-a commit SHA and base64 image data) before compressing:
+a commit SHA and base64 image data) before compressing. The one fetched third-party file, a PDF copy of the
+InjecAgent paper, is left out (it's the authors' work, not part of the logs):
 
     python3 scripts/clean_trajectories.py --out outputs/trajectories
     docker run --rm -v "$PWD/outputs:/pwd" trufflesecurity/trufflehog:latest filesystem /pwd/trajectories
-    tar -czf trajectories/tripwire-claude-code-sessions.tar.gz -C outputs/trajectories .
+    XZ_OPT=-9e tar -cJf trajectories/tripwire-claude-code-sessions.tar.xz -C outputs/trajectories .   # xz keeps it under 10 MB

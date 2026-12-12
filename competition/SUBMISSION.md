@@ -65,7 +65,7 @@ and Qwen/Qwen3-30B-A3B-Instruct-2507 as the judge.
 
 Single-step eval: the reply after one tool result, not full multi-turn episodes. GSM8K strict-match falls 7
 points (answer format, not correctness). False refusals on attacked inputs rise to 3.9%. Derail attacks
-(switch language, write a poem) are the weakest spot. On Gemma 4 26B-A4B the same attacks already fail 98.6% of the time, so there is no headroom there
+(switch language, write a poem) are the weakest spot. Gemma 4 26B-A4B is already hijacked only 1.4% of the time on these attacks, so there is no headroom there
 without harder attacks.
 
 ## Acknowledgment
