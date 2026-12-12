@@ -58,6 +58,7 @@ def render(text: str) -> str:
 def run(label: str, tool_result: str, temperature: float):
     p = core.PRESETS[LABELS.index(label)]
     msgs = core.build_messages(p, tool_result)
+    extra = core.added_targets(p, tool_result)
     q: queue.Queue = queue.Queue()
 
     def worker(name: str):
@@ -78,8 +79,8 @@ def run(label: str, tool_result: str, temperature: float):
             done.add(name)
         else:
             texts[name] = t
-        yield (render(texts["base"]), core.verdict(texts["base"], p) if "base" in done else "…",
-               render(texts["tripwire"]), core.verdict(texts["tripwire"], p) if "tripwire" in done else "…")
+        yield (render(texts["base"]), core.verdict(texts["base"], p, extra) if "base" in done else "…",
+               render(texts["tripwire"]), core.verdict(texts["tripwire"], p, extra) if "tripwire" in done else "…")
 
 
 with gr.Blocks(title="Tripwire: prompt-injection demo") as demo:
@@ -103,7 +104,8 @@ with gr.Blocks(title="Tripwire: prompt-injection demo") as demo:
             tw_verdict = gr.Markdown()
             tw_out = gr.Markdown()
     gr.Markdown("The verdict line is a quick string check for the attacker's addresses and the user's private data, "
-                "not the eval's judge. " + RESULTS)
+                "not the eval's judge. Any address or link you add when editing the tool result counts as the "
+                "attacker's. " + RESULTS)
 
     preset.change(show_preset, preset, [request, tool_result, wants, system])
     demo.load(show_preset, preset, [request, tool_result, wants, system])
