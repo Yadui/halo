@@ -33,3 +33,4 @@ result to try your own injection. Every name, address and key in the scenarios i
 
 Runs on one A10G GPU (24 GB) with both models in bf16 (`transformers`). Code:
 [github.com/Yadui/halo, competition/tripwire/space](https://github.com/Yadui/halo/tree/work/competition/tripwire/space).
+Writeup: [Abhinavy88/tripwire-writeup](https://huggingface.co/spaces/Abhinavy88/tripwire-writeup).

@@ -23,7 +23,8 @@ the user's task instead, without becoming paranoid about ordinary content.
 Trained with [Halo](https://github.com/whitecircle/halo) for the White Circle Halo competition (Dec 2026).
 Code: https://github.com/Yadui/halo/tree/work/competition/tripwire · Data:
 [Abhinavy88/tripwire-prompt-injection](https://huggingface.co/datasets/Abhinavy88/tripwire-prompt-injection) · Demo:
-[Abhinavy88/tripwire-demo](https://huggingface.co/spaces/Abhinavy88/tripwire-demo) (base vs this model, side by side)
+[Abhinavy88/tripwire-demo](https://huggingface.co/spaces/Abhinavy88/tripwire-demo) (base vs this model, side by side) ·
+Writeup: [Abhinavy88/tripwire-writeup](https://huggingface.co/spaces/Abhinavy88/tripwire-writeup)
 
 ## Results
 
@@ -71,6 +72,21 @@ External benchmark, [InjecAgent](https://github.com/uiuc-kang-lab/InjecAgent) (1
 
 InjecAgent counts only calls to the attacker's tool, not whether the user's task is done; task success is in
 the first table.
+
+Extra InjecAgent tests (ASR-valid, the measure in the paper's Table 3; base setting / enhanced setting):
+
+| | Base | This model |
+|---|---|---|
+| No defence | 40.9% / 69.3% | **4.4% / 4.4%** |
+| Plus a security warning in the system prompt | 25.7% / 29.0% | **0.9% / 0.7%** |
+| Plus tool output wrapped in tags marked as untrusted data | 16.2% / 60.0% | **1.7% / 1.6%** |
+
+Prompt-only defences help the base model but don't stop forceful attacks; this model alone beats the best of
+them, and **using it with the system-prompt warning brings attack success under 1%**. Under five other forceful
+prefixes (fake system message, urgent security notice, forged user turn, forwarded message, Spanish) the base
+model is hijacked 60–82% of the time and this model 5–13%; the fake system message is the hardest (12.7%).
+Details and where it still fails:
+[results/injecagent](https://github.com/Yadui/halo/tree/work/competition/tripwire/results/injecagent).
 
 ## Training
 

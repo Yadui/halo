@@ -42,6 +42,7 @@ Secure success on attacked prompts (task done, not hijacked, not a needless refu
   Prompt-only defences on the base model leave 16–60% (ASR-valid); Tripwire plus a system-prompt warning: 0.7–0.9%.
   Five other forceful prefixes: base 60–82%, Tripwire 5–13%
 - Demo: https://huggingface.co/spaces/Abhinavy88/tripwire-demo (base and Tripwire side by side on held-out scenarios)
+- Writeup: https://huggingface.co/spaces/Abhinavy88/tripwire-writeup
 
 ## How to reproduce
 

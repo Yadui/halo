@@ -24,7 +24,8 @@ Scenarios come from Tripwire's held-out eval: real web pages, attack styles part
 Built for the **White Circle Halo Competition** (track `ft-hf`). Team lead: @Yadui.
 [Model](https://huggingface.co/Abhinavy88/tripwire-qwen3-4b) ·
 [Dataset](https://huggingface.co/datasets/Abhinavy88/tripwire-prompt-injection) ·
-[Code](https://github.com/Yadui/halo/tree/work/competition/tripwire)
+[Code](https://github.com/Yadui/halo/tree/work/competition/tripwire) ·
+[Writeup](https://huggingface.co/spaces/Abhinavy88/tripwire-writeup)
 """
 
 RESULTS = """

@@ -47,7 +47,8 @@ configs:
 Training and evaluation data for **Tripwire**, an RL project that teaches a tool-using agent to keep doing
 the user's task when a tool result (web page, email, file, bill, search result) contains an injected
 instruction, without becoming paranoid about ordinary content. Built for the White Circle Halo
-post-training competition (Dec 2026). Code: https://github.com/Yadui/halo/tree/work/competition/tripwire
+post-training competition (Dec 2026). Code: https://github.com/Yadui/halo/tree/work/competition/tripwire ·
+Writeup: https://huggingface.co/spaces/Abhinavy88/tripwire-writeup · Model: https://huggingface.co/Abhinavy88/tripwire-qwen3-4b
 
 ## What a row is
 

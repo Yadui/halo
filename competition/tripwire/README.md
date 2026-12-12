@@ -12,7 +12,7 @@ to it, so run commands from `competition/tripwire`. The scenario and training da
 not in the repository: the attacked rows contain prompt injections by design.
 
 Try it: [Abhinavy88/tripwire-demo](https://huggingface.co/spaces/Abhinavy88/tripwire-demo) runs base Qwen3-4B and Tripwire
-side by side on held-out scenarios (code in `space/`).
+side by side on held-out scenarios (code in `space/`). Writeup: [Abhinavy88/tripwire-writeup](https://huggingface.co/spaces/Abhinavy88/tripwire-writeup).
 
 ## How it works
 
