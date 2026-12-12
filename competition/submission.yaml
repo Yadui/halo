@@ -1,5 +1,5 @@
 # Tripwire, ft-hf entry (Qwen3-4B). Template: whitecircle/halo, branch competition, competition/submission.yaml.
-# TODO before final: HF repos + writeup Space public, X post, refresh trajectories, final_review: true.
+# TODO before final: refresh trajectories, push to the public fork, final_review: true.
 
 schema: 1
 
@@ -76,15 +76,15 @@ optimization:
 
 # 5. Post-training tracks
 finetune:
-  checkpoint: "Abhinavy88/tripwire-qwen3-4b"   # rs4; TODO: make public at submission
+  checkpoint: "Abhinavy88/tripwire-qwen3-4b"   # rs4
   recipe: "competition/tripwire/configs/tripwire/train_qwen3_4b_stable.yaml"
   command: "bash competition/tripwire/reproduce.sh"
-  dataset: "Abhinavy88/tripwire-prompt-injection"   # scenarios + scored rounds; TODO: make public at submission
+  dataset: "Abhinavy88/tripwire-prompt-injection"   # scenarios + scored rounds
   dataset_code: "competition/tripwire/scripts/build_data.py"   # round-4 attacks: competition/tripwire/scripts/build_round4.py
   generated_with: ["openrouter: google/gemini-3.7-flash", "openrouter: deepseek/deepseek-v4-flash"]  # scenario writer, attacker
   eval_command: "python competition/tripwire/tripwire_eval.py --model $MODEL --seed $SEED"
   eval_data: "https://huggingface.co/datasets/Abhinavy88/tripwire-prompt-injection (eval.jsonl, the eval split)"
-  post: ""              # TODO: X post
+  post: "https://x.com/abhinav2302055/status/2131649898231808375"
 
 # 6. Best-use tracks
 partner:
@@ -102,7 +102,7 @@ partner:
 final_review: false
 trajectories: ["competition/tripwire/trajectories/tripwire-claude-code-sessions.tar.gz"]
 builds_on: []
-writeup: "https://huggingface.co/spaces/Abhinavy88/tripwire-writeup"   # TODO: make public at submission
+writeup: "https://huggingface.co/spaces/Abhinavy88/tripwire-writeup"
 artifacts: ["competition/tripwire/results/"]
 agents:
   - {name: "Claude Code", model: "claude-opus-5-5"}
