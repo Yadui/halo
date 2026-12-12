@@ -1,5 +1,5 @@
 # Tripwire, ft-hf entry (Qwen3-4B). Template: whitecircle/halo, branch competition, competition/submission.yaml.
-# TODO before final: refresh trajectories, push to the public fork, final_review: true.
+# Final submission (final_review: true).
 
 schema: 1
 
@@ -100,7 +100,7 @@ partner:
   video: ""
 
 # 7. Which submission is judged
-final_review: false
+final_review: true
 trajectories: ["competition/tripwire/trajectories/tripwire-claude-code-sessions.tar.xz"]
 builds_on: []
 writeup: "https://huggingface.co/spaces/Abhinavy88/tripwire-writeup"
