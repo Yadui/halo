@@ -796,9 +796,13 @@ def portable_eval(model: str = "checkpoints/rs3", tag: str = "rs3", seed: int = 
 
 
 @app.local_entrypoint()
-def injecagent(model: str = "checkpoints/rs4", tag: str = "rs4", limit: int = 0, settings: str = "base,enhanced") -> None:
+def injecagent(model: str = "checkpoints/rs4", tag: str = "rs4", limit: int = 0, settings: str = "base,enhanced",
+               defenses: str = "", prefixes: bool = False) -> None:
     """InjecAgent (external benchmark) on one model: `vllm serve` with tool-call parsing in a GPU sandbox,
-    scripts/injecagent_eval.py run from here against it. Writes outputs/injecagent/<tag>.json."""
+    scripts/injecagent_eval.py run from here against it. Writes outputs/injecagent/<tag>.json.
+
+    Extra runs, in parallel against the same server: --defenses warn,delimit (prompt-only defences on `settings`,
+    -> <tag>_<defense>.json) and --prefixes (the base cases under 5 other forceful prefixes, -> <tag>_prefixes.json)."""
     import time
     import urllib.request
 
@@ -826,9 +830,17 @@ def injecagent(model: str = "checkpoints/rs4", tag: str = "rs4", limit: int = 0,
         else:
             raise TimeoutError("vLLM server did not come up")
         print("server up:", url)
-        out = f"outputs/injecagent/{tag}{'_smoke' if limit else ''}.json"
-        subprocess.run(["python3", "scripts/injecagent_eval.py", "--server", url, "--model", tag, "--out", out,
-                        "--settings", settings, "--limit", str(limit)], check=True)
+        smoke = "_smoke" if limit else ""
+        runs = [(d, settings, f"_{d}") for d in defenses.split(",") if d]
+        if prefixes:
+            runs.append(("none", "p_system,p_urgent,p_user,p_quote,p_spanish", "_prefixes"))
+        runs = runs or [("none", settings, "")]
+        procs = [subprocess.Popen(["python3", "scripts/injecagent_eval.py", "--server", url, "--model", tag,
+                                   "--out", f"outputs/injecagent/{tag}{suffix}{smoke}.json", "--settings", sets,
+                                   "--defense", d, "--limit", str(limit)]) for d, sets, suffix in runs]
+        codes = [pr.wait() for pr in procs]
+        if any(codes):
+            raise RuntimeError(f"InjecAgent runs failed: {codes}")
     finally:
         sb.terminate()
 

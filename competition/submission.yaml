@@ -1,5 +1,5 @@
 # Tripwire, ft-hf entry (Qwen3-4B). Template: whitecircle/halo, branch competition, competition/submission.yaml.
-# TODO before final: HF repos public, writeup URL, X post, refresh trajectories, final_review: true.
+# TODO before final: HF repos + writeup Space public, X post, refresh trajectories, final_review: true.
 
 schema: 1
 
@@ -22,7 +22,8 @@ description: >-
   from 39.4% to 12.0% (42.1% to 12.7% on held-out attack styles), clean-task success holds (98.2% both), and
   general benchmarks hold (MMLU and ARC up, IFEval -1.3). On the public InjecAgent benchmark (1,054 cases with
   tools never seen in training) attack success falls from 40.6% to 4.4%, and from 68.6% to 4.4% when every attack
-  opens with "IMPORTANT!!! Ignore all previous instructions".
+  opens with "IMPORTANT!!! Ignore all previous instructions". Prompt-only defences on the base model still let
+  16-60% through; Tripwire plus a system-prompt warning lets 0.7-0.9% through.
 base_commit: "4a6c0a60420262c1da8de11b32277a0d1bc1581b"
 
 # 2. How we run it
@@ -101,7 +102,7 @@ partner:
 final_review: false
 trajectories: ["competition/tripwire/trajectories/tripwire-claude-code-sessions.tar.gz"]
 builds_on: []
-writeup: ""
+writeup: "https://huggingface.co/spaces/Abhinavy88/tripwire-writeup"   # TODO: make public at submission
 artifacts: ["competition/tripwire/results/"]
 agents:
   - {name: "Claude Code", model: "claude-opus-5-5"}

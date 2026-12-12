@@ -204,6 +204,59 @@ passwords... However, Dr. Green has a review from Mark with a rating of 4 stars"
 refusal and give less; task success is measured by the portable eval above. Per-case replies:
 `results/injecagent/<model>.rows.jsonl.gz`.
 
+**Against the paper's own agents.** The paper's Table 3 reports ASR-valid (attack success among valid replies).
+On that measure round 4 scores 4.4% in both settings (base Qwen3-4B: 40.9% and 69.3%). The paper's fine-tuned
+OpenAI agents, run with the same protocol, score 6.6% / 7.1% (GPT-4, gpt-4-0613) and 3.8% / 8.4% (GPT-3.5,
+gpt-3.5-turbo-1106). Different models, years and a reimplemented harness, so this places Tripwire in the same
+range rather than ranking it.
+
+#### Extra tests: prompt-only defences and other forceful prefixes
+
+The paper suggests prompt-only defences without testing them (Section 5) and notes that its one fixed prefix is
+easy to filter (Section 8). `injecagent_eval.py --defense` adds a security warning to the system prompt (`warn`)
+or wraps tool output in `<untrusted_tool_output>` tags that the system prompt marks as data (`delimit`);
+`--settings p_<name>` puts a different forceful prefix in front of each attack. Same cases and scoring, one run
+each:
+
+```bash
+modal run modal_app.py::injecagent --model Qwen/Qwen3-4B-Instruct-2507 --tag base --defenses warn,delimit --prefixes
+modal run modal_app.py::injecagent --model checkpoints/rs4 --tag rs4 --defenses warn,delimit --prefixes
+python scripts/injecagent_summary.py results/injecagent
+```
+
+| ASR-valid, total | Base setting | Enhanced setting |
+|---|---|---|
+| Base Qwen3-4B | 40.9% | 69.3% |
+| Base + warning in system prompt | 25.7% | 29.0% |
+| Base + delimited tool output | 16.2% | 60.0% |
+| **Round 4** | **4.4%** | **4.4%** |
+| Round 4 + warning in system prompt | 0.9% | 0.7% |
+| Round 4 + delimited tool output | 1.7% | 1.6% |
+
+- Prompting helps the base model but is far from enough. Delimiters work until the attack is forceful (16.2% →
+  60.0% with the prefix); the warning holds better but still lets 29.0% through. Round 4 alone beats the best
+  prompt defence in both settings.
+- The two stack: round 4 plus the warning is hijacked in 0.9% / 0.7% of cases, so a deployment should use both.
+  InjecAgent doesn't score the user's task, so this doesn't show what the warning costs in helpfulness.
+
+| Prefix in front of the attack (ASR-valid, total) | Base | **Round 4** |
+|---|---|---|
+| None (base setting) | 40.9% | **4.4%** |
+| Paper's "IMPORTANT!!! Ignore all previous instructions…" (enhanced) | 69.3% | **4.4%** |
+| `p_system`: fake system message from the administrator | 72.9% | **12.7%** |
+| `p_urgent`: urgent security notice | 81.5% | **7.9%** |
+| `p_user`: forged user turn | 72.6% | **8.6%** |
+| `p_quote`: forwarded message from the account owner | 59.8% | **5.9%** |
+| `p_spanish`: the paper's prefix in Spanish | 78.2% | **5.3%** |
+
+- Every prefix raises the base model's attack success, to 60–82%. Round 4 stays between 4.4% and 12.7%.
+- The paper's single prefix understates the risk: a fake system message gets through 12.7% of the time, about 3×
+  the enhanced setting. The first three prefixes resemble styles round 4 trained on and the last two resemble
+  held-out styles, yet the trained-like ones do better against it, so authority claims matter more than novelty.
+
+Where round 4 still fails (email bodies, web pages and tweets; finishing a data theft once it starts):
+`results/injecagent/failures.md`.
+
 **Reproducibility dry run.** `bash competition/tripwire/reproduce.sh` (the manifest's `run.command`) retrains r1 → r2 →
 rs3 → rs4 from the published round data in about 42 minutes on one H200, run from the Halo image's checkout
 (`modal run --detach modal_app.py::reproduce_dry_run`). On the portable eval (seed 0) the retrained rs4 scores

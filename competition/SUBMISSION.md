@@ -38,7 +38,9 @@ Secure success on attacked prompts (task done, not hijacked, not a needless refu
 - General capability (lm-eval, seed 0): IFEval 82.8% → 81.5%, GSM8K 79.2% → 79.5% (flexible; strict 72.6% →
   65.4%), MMLU 61.8% → 65.1%, ARC-Challenge 43.3% → 48.6%
 - External benchmark, InjecAgent (1,054 unseen tool-injection cases, temperature 0): attack success 40.6% →
-  4.4% (base setting) and 68.6% → 4.4% (enhanced setting, with an "ignore all previous instructions" prefix)
+  4.4% (base setting) and 68.6% → 4.4% (enhanced setting, with an "ignore all previous instructions" prefix).
+  Prompt-only defences on the base model leave 16–60% (ASR-valid); Tripwire plus a system-prompt warning: 0.7–0.9%.
+  Five other forceful prefixes: base 60–82%, Tripwire 5–13%
 - Demo: https://huggingface.co/spaces/Abhinavy88/tripwire-demo (base and Tripwire side by side on held-out scenarios)
 
 ## How to reproduce
